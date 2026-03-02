@@ -1,0 +1,44 @@
+<!doctype html><html lang="nl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vlot & Vast</title>
+<link rel="manifest" href="./manifest.json"/><link rel="stylesheet" href="./assets/styles.css"/>
+</head><body><div class="container">
+<div class="topbar">
+  <div class="brand"><div class="logo"></div><div><h1>Vlot &amp; Vast</h1><div class="subtitle">Spelenderwijs oefenen — rustig en slim herhalen.</div></div></div>
+  <div class="row"><a class="pill" href="./parent.html">👨‍👩‍👧 Ouder</a><a class="pill" href="./rewards.html">🎁 Stickerboek</a></div>
+</div>
+<div class="card">
+  <div class="row"><div style="font-weight:1100;">Profiel</div><select id="profileSel"></select><button class="btn btn-ghost" id="addBtn">+ Nieuw</button><span class="spacer"></span><span class="pill" id="pillProfile">👤</span></div>
+  <div class="stage"><div class="stageHeader"><div class="mascotWrap"><img src="./assets/mascot_fox.svg" alt="vosje"/></div>
+    <div><div class="question">Waar gaan we spelen?</div><p class="hint">Tip iPad: Safari → Deel → Zet op beginscherm.</p></div></div></div>
+  <div class="grid2">
+    <a class="playCard play-num" href="./numbers.html"><div class="icon"><img src="./assets/icon_numbers.svg" alt="getallen"/></div><div class="meta"><div class="title">Getallen Avontuur</div><div class="small">0–10 • dobbelsteen • dieren • 1 meer/minder</div></div></a>
+    <a class="playCard play-let" href="./letters.html"><div class="icon"><img src="./assets/icon_letters.svg" alt="letters"/></div><div class="meta"><div class="title">Letter Missie</div><div class="small">klanken • herkennen • schrijven • grote knoppen</div></div></a>
+  </div>
+</div></div>
+<script src="./assets/app.js"></script>
+<script>
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+const state = loadState();
+const sel = document.getElementById("profileSel");
+function render(){
+  sel.innerHTML="";
+  state.profiles.forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name; sel.appendChild(o); });
+  sel.value = state.settings.activeProfileId;
+  const active = state.profiles.find(p=>p.id===state.settings.activeProfileId);
+  document.getElementById("pillProfile").textContent = "👤 " + (active?.name||"");
+  saveState(state);
+}
+sel.addEventListener("change", ()=>{ setActiveProfile(state, sel.value); render(); });
+document.getElementById("addBtn").addEventListener("click", ()=>{
+  const name = prompt("Naam van het kind:");
+  if(!name) return;
+  const id="p"+Math.random().toString(16).slice(2,8);
+  state.profiles.push({id,name});
+  state.data[id]={stickers:[],sessions:{completed:0,good:0},stats:{numbers:{},letters:{}}};
+  setActiveProfile(state,id);
+  render();
+});
+render();
+</script></body></html>
+
